@@ -888,7 +888,7 @@ export const MANAGER_ORDERS = {
   commentHint: 'Необов’язково. Зберігається в історії статусів.',
   saveStatus: 'Зберегти статус',
   chooseStatus: 'Оберіть новий статус.',
-  confirmTitle: (label) => `Змінити статус на «${label}»?`,
+  confirmTitle: (id, label) => `Змінити статус замовлення №${id} на «${label}»?`,
   confirmMessage: 'Повернути попередній статус буде неможливо.',
   statusSaved: (label) => `Статус змінено на «${label}»`,
   conflictTitle: 'Статус уже змінено',
