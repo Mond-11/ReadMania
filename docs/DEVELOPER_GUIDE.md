@@ -1,6 +1,6 @@
 # Настанова розробника вебзастосунку «ReadMania»
 
-> **Статус документа:** редакція 1.0 від 16.11.2026. Документ звірено з кодом `backend/`, міграціями V1–V10, `R__dev_seed.sql`, ТЗ і SRS. У разі змін коду оновлюйте відповідні розділи (п. 12.3).
+> **Статус документа:** редакція 1.1 від 03.12.2026. Документ звірено з кодом `backend/`, міграціями V1–V10, `R__dev_seed.sql`, ТЗ і SRS. У разі змін коду оновлюйте відповідні розділи (п. 12.3).
 
 ## Зміст
 
@@ -97,7 +97,7 @@
 | 8 | `docs/CURRENT_STATE.md`, п. 2.2: `V8__gift_log.sql` — унікальність `(order_id, book_title)` як єдина особливість | Міграція V9 робить `gift_log.order_id` необов'язковим (`DROP NOT NULL`) і змінює правило зовнішнього ключа з `ON DELETE CASCADE` на `ON DELETE SET NULL`. |
 | 9 | `README.md`: Swagger UI доступний у профілях `local`/`test` | `SecurityConfig` відкриває `/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html` **лише** в профілі `local`; в усіх інших профілях (зокрема `default` і `test`) до цих шляхів застосовується `denyAll()`. У `prod` springdoc додатково вимкнено в `application-prod.yml`. |
 | 10 | `README.md`, `docs/CURRENT_STATE.md`: перелік публічних шляхів; Javadoc `SecurityConfig` | Додатково публічні `/api/auth/logout`, `/api/ratings/book/**`, `/api/delivery/**` (а в `README.md` — ще й `/api/institutions/**`, `/api/challenges/**`, `/api/gift-sets/**`). Javadoc класу `SecurityConfig` стверджує, що CSRF вимкнено («Stage 0»), але це застаріло: CSRF увімкнено в усіх профілях, крім `test`. |
-| 11 | `docs/CURRENT_STATE.md`, п. 2.7: «повний набір із **116 автоматизованих тестів**», `AuthIntegrationTest` — 17, `SchemaIT` — 18, `GlobalExceptionHandlerTest` — 18, `Slice4GamificationAndGiftSetIT` — 12 тестів | У коді 150 методів `@Test` у 17 класах; виконується 149 (`ReadmaniaBackendApplicationTests` не підпадає під шаблони surefire). Фактичні кількості: `AuthIntegrationTest` — 15, `SchemaIT` — 21, `GlobalExceptionHandlerTest` — 19, `Slice4GamificationAndGiftSetIT` — 16 (див. п. 10.3). |
+| 11 | `docs/CURRENT_STATE.md`, п. 2.7: «повний набір із **116 автоматизованих тестів**», `AuthIntegrationTest` — 17, `SchemaIT` — 18, `GlobalExceptionHandlerTest` — 18, `Slice4GamificationAndGiftSetIT` — 12 тестів | У коді **173** методи `@Test` у 18 класах (151 інтеграційний + 22 модульні), усі виконуються. Фактичні кількості: `AuthIntegrationTest` — 15, `SchemaIT` — 21, `GlobalExceptionHandlerTest` — 19, `Slice4GamificationAndGiftSetIT` — 16, `OrderIntegrationTest` — 14, `ManagerOrderServiceUnitTest` — 22 (див. п. 10.3). ||
 
 ---
 
@@ -858,16 +858,16 @@ erDiagram
 
 | № | Блок сценарію | Дані |
 |---|---|---|
-| 1 | Користувачі | 4 записи: `manager@readmania.ua` (`MANAGER`), `user@readmania.ua` (150 балів), `reader@readmania.ua` (50 балів), `blocked@readmania.ua` (`BLOCKED`) |
+| 1 | Користувачі | 6 записів: `manager@readmania.ua` (`MANAGER`), `user@readmania.ua` (106 балів), `reader@readmania.ua`, `blocked@readmania.ua` (`BLOCKED`), а також граничні записи `a@b.ua` (мінімальний) та `oleksandr.volodymyrovych.kostiuchenko.reader.maximum@readmania-bookstore.example.ua` (максимальний, 1000 балів) |
 | 2 | Запити на розблокування | 1 запит `PENDING` від `blocked@readmania.ua` |
 | 3 | Токени скидання пароля | `dev-reset-token-reader-12345` для `reader@readmania.ua` (дійсний до 2026-12-31) |
 | 4 | Жанри | 7: Класика, Поезія, Драматургія, Фантастика, Детектив, Дитяча література, Нон-фікшн |
 | 5 | Автори | 11 (Т. Шевченко, Леся Українка, І. Франко, Дж. Орвелл, А. Крісті, С. Лем, А. Конан Дойл, В. Нестайко, В. Підмогильний, І. Нечуй-Левицький, Р. Бредбері) |
-| 6 | Заклади-одержувачі | 3 заклади типів зі SRS |
+| 6 | Заклади-одержувачі | 5 закладів усіх типів зі SRS (включно з мінімальним «ДБ №2» та максимальним за довжиною полів) |
 | 7–8 | Книги та зв'язки з авторами | 13 книг з ISBN `978-966-03-7000-1` … `978-966-03-7001-3` (їм відповідають файли в `seed-covers/`) |
 | 9 | Кошик | 2 позиції в кошику `user@readmania.ua` |
-| 10–11 | Читацькі виклики | 2 виклики (активний і завершений) та 1 факт виконання |
-| 12 | Замовлення | 5 замовлень, що охоплюють усі статуси і типи: доставлене звичайне з балами, оплачене, очікує оплати, доставлений дарунок, скасоване; разом з позиціями та історією статусів |
+| 10–11 | Читацькі виклики | 5 викликів (4 активні різного розміру й 1 завершений) та 1 факт виконання |
+| 12 | Замовлення | 9 замовлень, що охоплюють усі статуси, типи та потоки M3: доставлене звичайне з балами, оплачене, `AWAITING_PAYMENT` (`ON_DELIVERY` і `TRANSFER`), доставлений і оплачений дарунки (`GIFT`), скасоване, прострочене неоплачене (> 7 днів) та архівне (> 3 років); разом із позиціями та історією статусів |
 | 13–15 | Журнал дарунків, оцінки, транзакції балів | Узгоджені із замовленнями записи `gift_log`, `ratings`, `bonus_transactions` (`SPENT`, `ORDER_REWARD`, `CHALLENGE_REWARD`, `RATING_REWARD`) |
 
 ### 4.11. Правила створення нових міграцій
@@ -1243,8 +1243,8 @@ classDiagram
 | `OrderRepository` (+ `JpaSpecificationExecutor`) | `findWithDetailsById` | Замовлення з `user`, `institution`, `items`, `items.book` |
 | | `findByUserIdOrderByCreatedAtDesc`, `findAllByOrderByCreatedAtDesc`, `findByStatusOrderByCreatedAtDesc` | Сторінкові списки з `@EntityGraph` |
 | | `findDeliveredOrdersByUserIdAndBookId` | Поставлені замовлення користувача з цією книгою (передумова оцінювання, C6) |
-| | `findUnpaidOrdersOlderThan[Paged]` | `AWAITING_PAYMENT`, створені раніше за межу (SRS 7.2.2.6) |
-| | `findArchivedOrdersOlderThan[Paged]` | `DELIVERED`/`CANCELLED`, у яких `COALESCE(statusChangedAt, createdAt)` раніше за межу (SRS 7.2.2.7) |
+| | `findUnpaidOrdersOlderThan[Paged]` | `AWAITING_PAYMENT` з оплатою `TRANSFER`, створені раніше за межу (SRS 7.2.2.6); сторінковий метод із `@EntityGraph` |
+| | `findArchivedOrdersOlderThan[Paged]` | `DELIVERED`/`CANCELLED`, у яких `createdAt` раніше за межу (SRS 7.2.2.7); сторінковий метод із `@EntityGraph` |
 | | `countOrdersByStatusForUser` | Агрегація кількості замовлень за статусами для картки користувача (M11) |
 | | `anonymizeOrdersForUsers` | Знеособлення: `user = null`, `recipientName = 'Видалений користувач'`, `recipientPhone = null`, `deliveryAddress = null` (M5) |
 | | `existsByInstitutionIdAndStatusIn`, `existsByInstitutionIdInAndStatusIn`, `findByInstitutionIdInAndStatusIn`, `countByInstitutionId`, `deleteByInstitutionIdInAndStatusIn` | Перевірки й операції під час видалення закладів (M8.3) |
@@ -1722,8 +1722,8 @@ sequenceDiagram
 
 | Параметр | Вибірка |
 |---|---|
-| `unpaidOverdue=true` | `findUnpaidOrdersOlderThanPaged(now − 7 днів)`: `AWAITING_PAYMENT`, створені понад 7 днів тому |
-| `archived=true` | `findArchivedOrdersOlderThanPaged(now − 3×365 днів)`: `DELIVERED`/`CANCELLED`, у яких `COALESCE(statusChangedAt, createdAt)` старше за межу |
+| `unpaidOverdue=true` | `findUnpaidOrdersOlderThanPaged(now − 7 днів)`: `AWAITING_PAYMENT`, оплата `TRANSFER`, створені понад 7 днів тому |
+| `archived=true` | `findArchivedOrdersOlderThanPaged(now − 3×365 днів)`: `DELIVERED`/`CANCELLED`, створені понад 3 роки тому |
 | `status=…` | За статусом, за спаданням дати створення |
 | — | Усі замовлення за спаданням дати створення |
 
@@ -2366,6 +2366,7 @@ flowchart TD
 ### 10.1. Стратегія
 
 ТЗ (розділ 8) передбачає модульне, інтеграційне та системне тестування. У репозиторії автоматизовано **інтеграційний рівень**: тести піднімають повний контекст Spring Boot і справжню PostgreSQL 17 у Docker-контейнері (Testcontainers). Тому разом із кодом перевіряються міграції Flyway, обмеження та індекси БД, ланцюжок фільтрів безпеки й серіалізація JSON. Моків рівня репозиторію немає. Замість SMTP використовується `LoggingNotificationService`, що зберігає листи в пам'яті.
+У репозиторії автоматизовано **модульний** (JUnit 5 + Mockito для критичного ВВ M3 у `ManagerOrderServiceUnitTest`) та **інтеграційний** рівні (повний контекст Spring Boot і PostgreSQL 17 у Testcontainers).
 
 ```mermaid
 flowchart LR
@@ -2409,13 +2410,14 @@ flowchart LR
 | `manager/ManagerSliceIntegrationTest` | 4 | `test` | Наскрізні сценарії: блокування → запит → розблокування; M5 зі збереженням аналітики; видалення закладу зі збереженням `gift_log`; точність аналітики M10 |
 | `manager/ManagerUserIntegrationTest` | 4 | `test` | M11 (пошук, картка), M6 (блокування), M7 (масове розблокування) |
 | `OpenApiExportIT` | 1 | `test`, `local` | Отримує `/v3/api-docs` і записує відформатований JSON у `docs/openapi.json` |
-| `order/OrderIntegrationTest` | 13 | `test` | C1 (кошик), C8 (розрахунок, 30 %), C2 (звичайне та подарункове замовлення, знімки, кошик), C3, M3 (FSM, `expectedStatus`), побічні дії `DELIVERED` (C7, C8, M9), масові дії, конкурентне замовлення останнього примірника (409) |
-| `ReadmaniaBackendApplicationTests` | 1 | `test` | `contextLoads()`. **Не виконується** через шаблони surefire (див. нижче) |
+| `order/OrderIntegrationTest` | 14 | `test` | C1 (кошик), C8 (розрахунок, 30 %), C2 (звичайне та подарункове замовлення, знімки, кошик), C3, M3 (FSM, `expectedStatus`), побічні дії `DELIVERED` (C7, C8, M9), масові дії, конкурентне замовлення останнього примірника (409) |
+| `ReadmaniaBackendApplicationTest` | 1 | `test` | `contextLoads()`. |
 | `SchemaIT` | 21 | `test` | Обмеження й індекси БД: регістронезалежний email, частковий ISBN, CHECK для оцінок, залишків, знижки, статусів (A.1) і року (A.4), `SET NULL`/`RESTRICT`, `uk_bonus_order_reward`, `GIFT`, V9, V10, D7 (FK-індекси), ідемпотентність `R__dev_seed.sql` |
 | `security/LocalProfileSecurityConfigTest` | 1 | `local` | Swagger відкритий у `local` |
 | `security/SecurityConfigTest` | 10 | `default` | BCrypt, 401/403 у форматі Problem Details, публічні шляхи, `/actuator/health`, Swagger закритий поза `local`, default deny |
 | `Slice4GamificationAndGiftSetIT` | 16 | `test` | C6 (оцінки, +1 бал, 400/409), M4.1–M4.3 (виклики, сповіщення), C7, автоматичне `EXPIRED`, C9 (генерація, кратність 50, відмови, заміна, `excludeBookIds`) |
-| **Разом** | **150** (виконується 149) | | |
+| `service/order/ManagerOrderServiceUnitTest` | 22 | — (unit, Mockito) | Модульні тести критичного ВВ M3 (`getOrders`, `getOrderById`, `updateOrderStatus`, `cancelUnpaidOverdueOrders`, `cleanupArchivedOrders`): еквівалентні класи, граничні значення, конфлікти статусів і оптимістичне блокування |
+| **Разом** | **173** (виконується всі) | | |
 
 ### 10.4. Запуск і результати
 
@@ -2426,12 +2428,11 @@ cd backend
 ./mvnw test -Dtest='SchemaIT#shouldEnforceFourOrderStatuses'   # окремий тест
 ```
 
-Під час підготовки цієї настанови тести запускали командою `./mvnw -B test` (JDK Temurin 21, Docker 29). Результат: **`Tests run: 149, Failures: 0, Errors: 0, Skipped: 0` — `BUILD SUCCESS`**.
+Під час підготовки цієї настанови тести запускали командою `./mvnw -B test` (JDK Temurin 21, Docker 29). Результат: **`Tests run: 173, Failures: 0, Errors: 0, Skipped: 0` — `BUILD SUCCESS`**.
 
 > **Важливо.**
-> 1. `maven-surefire-plugin` запускає лише класи `**/*Test.java` і `**/*IT.java`. Клас `ReadmaniaBackendApplicationTests` (закінчення `Tests`) під ці шаблони **не підпадає** і не виконується ні локально, ні в CI. Щоб він запускався, його треба перейменувати (наприклад, на `ReadmaniaBackendApplicationTest`) або розширити `<includes>`.
-> 2. `OpenApiExportIT` під час кожного запуску **перезаписує** `docs/openapi.json`. Після зміни контролерів або DTO закомітьте оновлений файл.
-> 3. Для запуску потрібен JDK, а не JRE (компілятор), і доступний Docker-демон.
+> 1. `OpenApiExportIT` під час кожного запуску **перезаписує** `docs/openapi.json`. Після зміни контролерів або DTO закомітьте оновлений файл.
+> 2. Для запуску потрібен JDK, а не JRE (компілятор), і доступний Docker-демон.
 
 ### 10.5. Рекомендації до нових тестів
 
@@ -2583,7 +2584,6 @@ flowchart LR
 | № | Опис | Розділ |
 |---|---|---|
 | 1 | FSM дозволяє `PAID → CANCELLED` і скасування менеджером будь-якого `AWAITING_PAYMENT`, а SRS (Таблиця 3) — ні | 7.3.4, 7.3.5 |
-| 2 | Перелік `unpaidOverdue` не фільтрує `TRANSFER`; перелік архіву й масове видалення перевіряють вік за різними датами | 7.3.5 |
 | 3 | `ChallengeStatus.COMPLETED` ніде не встановлюється | 7.6.1 |
 | 4 | `getRatingAnalytics` ігнорує параметр `from` | 7.10 |
 | 5 | `UnblockRequestStatus`, `manager_comment`, `resolved_*` не використовуються; відхилити запит на розблокування не можна | 7.11.1 |
@@ -2595,7 +2595,6 @@ flowchart LR
 | 11 | Кеш «Нової пошти» без терміну дії та очищення | 7.12 |
 | 12 | Гілка `book.isDeleted()` → 409 в `OrderService` недосяжна через `@SQLRestriction` | 7.3.2 |
 | 13 | Надлишкові індекси `idx_authors_lower_name`, `idx_password_reset_tokens_token` | 4.8 |
-| 14 | Тест `ReadmaniaBackendApplicationTests` не виконується через шаблони surefire | 10.4 |
 | 15 | Профіль `default` застосовує `R__dev_seed.sql` і `LocalCoverSeeder`; у продуктивному середовищі обов'язково активуйте `prod` | 1.6, 3.5 |
 | 16 | Резервне копіювання автоматизовано через контейнер `db-backup` та скрипти `scripts/backup.sh`, `scripts/restore.sh` (SRS R5) | 3.3, 11.2 |
 | 17 | Застарілий Javadoc `SecurityConfig` про вимкнений CSRF | 1.6 |
