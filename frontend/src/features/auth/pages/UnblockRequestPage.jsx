@@ -1,10 +1,10 @@
-import { Alert, Anchor, PasswordInput, Stack, Textarea, TextInput } from '@mantine/core';
+import { Alert, Anchor, PasswordInput, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { applyFormErrors, getErrorMessage } from '../../../shared/api/index.js';
 import { focusFirstError } from '../../../shared/focus.js';
-import { AUTH } from '../../../shared/labels.js';
+import { AUTH, COMMON } from '../../../shared/labels.js';
 import { FormActions } from '../../../shared/ui/index.js';
 import { useUnblockRequest } from '../api.js';
 import { AuthCard } from '../components/AuthCard.jsx';
@@ -51,6 +51,7 @@ export default function UnblockRequestPage() {
                   {problem}
                 </Alert>
               )}
+              <Text size="sm" c="dimmed">{COMMON.requiredNote}</Text>
               <TextInput
                 label={AUTH.email}
                 placeholder={AUTH.emailPlaceholder}

@@ -1,4 +1,4 @@
-import { Alert, PasswordInput, Stack, TextInput } from '@mantine/core';
+import { Alert, PasswordInput, Stack, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useState } from 'react';
 import { applyFormErrors, getErrorMessage } from '../../../shared/api/index.js';
@@ -44,6 +44,7 @@ export function RegisterForm() {
             {problem}
           </Alert>
         )}
+        <Text size="sm" c="dimmed">{AUTH.registerPurpose}</Text>
         <TextInput
           label={AUTH.email}
           placeholder={AUTH.emailPlaceholder}
