@@ -7,7 +7,7 @@ public class UpdateOrderStatusRequest {
 
     private OrderStatus expectedStatus;
 
-    @NotNull(message = "Новий статус замовлення є обов'язковим. Допустимі значення: PROCESSING, ASSEMBLED, DELIVERING, DELIVERED, CANCELLED")
+    @NotNull(message = "Новий статус замовлення є обов'язковим. Оберіть одне з допустимих значень: AWAITING_PAYMENT, PAID, DELIVERED або CANCELLED. Надалі перевіряйте вибір статусу перед збереженням")
     private OrderStatus status;
 
     private String comment;

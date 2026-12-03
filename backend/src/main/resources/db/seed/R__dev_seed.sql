@@ -22,6 +22,23 @@ INSERT INTO users (email, password_hash, full_name, role, status, bonus_balance,
 SELECT 'blocked@readmania.ua', '$2a$10$oFEL5AgyKCKHuAfkwdTN3ukXwBSeJKZTdHcqwuPakaC1duPxMMBV2', 'Заблокований Користувач', 'USER', 'BLOCKED', 0, 5, TIMESTAMPTZ '2026-11-01 10:00:00+02', 'Перевищено ліміт спроб входу'
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE LOWER(email) = LOWER('blocked@readmania.ua'));
 
+
+-- Мінімальний запис (короткий email, NULL у необов'язкових полях, баланс 0)
+INSERT INTO users (email, password_hash, full_name, phone, delivery_address, role, status, bonus_balance, failed_login_attempts, blocked_at, block_reason)
+SELECT 'a@b.ua', '$2a$10$oFEL5AgyKCKHuAfkwdTN3ukXwBSeJKZTdHcqwuPakaC1duPxMMBV2', NULL, NULL, NULL, 'USER', 'ACTIVE', 0, 0, NULL, NULL
+    WHERE NOT EXISTS (SELECT 1 FROM users WHERE LOWER(email) = LOWER('a@b.ua'));
+
+-- Максимальний запис (довгі поля, великий баланс)
+INSERT INTO users (email, password_hash, full_name, phone, delivery_address, role, status, bonus_balance, failed_login_attempts, blocked_at, block_reason)
+SELECT 'oleksandr.volodymyrovych.kostiuchenko.reader.maximum@readmania-bookstore.example.ua',
+       '$2a$10$oFEL5AgyKCKHuAfkwdTN3ukXwBSeJKZTdHcqwuPakaC1duPxMMBV2',
+       'Костюченко Олександр Володимирович-Максимович',
+       '+380991234567',
+       '01001, Україна, м. Київ, Шевченківський район, вул. Велика Житомирська, буд. 24-Б, корпус 2, під''їзд 3, поверх 7, кв. 142 (код домофону 142#)',
+       'USER', 'ACTIVE', 1000, 0, NULL, NULL
+    WHERE NOT EXISTS (SELECT 1 FROM users WHERE LOWER(email) = LOWER('oleksandr.volodymyrovych.kostiuchenko.reader.maximum@readmania-bookstore.example.ua'));
+
+
 -- 2. Запити на розблокування
 INSERT INTO unblock_requests (user_id, reason, status)
 SELECT u.id, 'Прошу розблокувати мій акаунт, пароль відновлено.', 'PENDING'
@@ -83,6 +100,22 @@ WHERE NOT EXISTS (SELECT 1 FROM institutions WHERE LOWER(name) = LOWER('Льві
 INSERT INTO institutions (name, type, address, contact_person, phone)
 SELECT 'Харківська обласна бібліотека для юнацтва', 'LIBRARY', 'м. Харків, пр. Науки, 25', 'Тетяна Сидоренко', '+380577000303'
 WHERE NOT EXISTS (SELECT 1 FROM institutions WHERE LOWER(name) = LOWER('Харківська обласна бібліотека для юнацтва'));
+
+
+-- Мінімальний запис
+INSERT INTO institutions (name, type, address, contact_person, phone)
+SELECT 'ДБ №2', 'ORPHANAGE', 'м. Суми, вул. Миру, 1', 'Іван Б.', NULL
+    WHERE NOT EXISTS (SELECT 1 FROM institutions WHERE LOWER(name) = LOWER('ДБ №2'));
+
+-- Максимальний запис
+INSERT INTO institutions (name, type, address, contact_person, phone)
+SELECT 'Комунальний заклад загальної середньої освіти «Одеська спеціалізована школа-інтернат №5 з поглибленим вивченням гуманітарних дисциплін»',
+       'BOARDING_SCHOOL',
+       '65000, Україна, Одеська область, м. Одеса, Приморський район, проспект Шевченка, будинок 48-А, адміністративний корпус, кабінет бібліотеки №12',
+       'Світлана Олександрівна Мельниченко-Коваленко (завідувачка бібліотеки)',
+       '+380487001122'
+    WHERE NOT EXISTS (SELECT 1 FROM institutions WHERE LOWER(name) = LOWER('Комунальний заклад загальної середньої освіти «Одеська спеціалізована школа-інтернат №5 з поглибленим вивченням гуманітарних дисциплін»'));
+
 
 -- 7. Книги
 INSERT INTO books (title, description, isbn, genre_id, price, stock, publisher, publication_year)
@@ -250,6 +283,29 @@ FROM genres g
 WHERE g.name = 'Класика'
   AND NOT EXISTS (SELECT 1 FROM challenges WHERE title = 'Осінній марафон класики');
 
+
+-- Мінімальний виклик (1 книга, без жанру, без опису, 0 балів)
+INSERT INTO challenges (title, description, required_books, genre_id, deadline, reward_points, status)
+SELECT 'Старт', NULL, 1, NULL, TIMESTAMPTZ '2026-12-31 23:59:59+02', 0, 'ACTIVE'
+    WHERE NOT EXISTS (SELECT 1 FROM challenges WHERE title = 'Старт');
+
+-- Майже максимальний виклик (5 книг, детектив)
+INSERT INTO challenges (title, description, required_books, genre_id, deadline, reward_points, status)
+SELECT 'Детективний сезон 2026',
+       'Придбайте та прочитайте 5 детективних видань із каталогу ReadMania до кінця року',
+       5, g.id, TIMESTAMPTZ '2026-12-31 23:59:59+02', 250, 'ACTIVE'
+FROM genres g
+WHERE g.name = 'Детектив'
+  AND NOT EXISTS (SELECT 1 FROM challenges WHERE title = 'Детективний сезон 2026');
+
+-- Максимальний виклик (20 книг, розгорнутий опис, велика нагорода)
+INSERT INTO challenges (title, description, required_books, genre_id, deadline, reward_points, status)
+SELECT 'Великий річний читацький марафон ReadMania для найактивніших книголюбів України',
+       'Масштабний читацький виклик без обмеження за жанрами: замовте та отримайте щонайменше 20 паперових видань будь-яких жанрів до завершення року, щоб отримати максимальну бонусну винагороду програми лояльності.',
+       20, NULL, TIMESTAMPTZ '2026-12-31 23:59:59+02', 500, 'ACTIVE'
+    WHERE NOT EXISTS (SELECT 1 FROM challenges WHERE title = 'Великий річний читацький марафон ReadMania для найактивніших книголюбів України');
+
+
 -- Завершений виклик для історії та аналітики
 INSERT INTO challenges (title, description, required_books, genre_id, deadline, reward_points, status, finished_at)
 SELECT 'Майстри фантастики', 'Прочитайте 2 науково-фантастичні книги та отримайте додаткові бонуси', 2, g.id, TIMESTAMPTZ '2026-11-01 23:59:59+02', 100, 'COMPLETED', TIMESTAMPTZ '2026-11-01 23:59:59+02'
@@ -274,6 +330,96 @@ WHERE u.email = 'user@readmania.ua'
   AND NOT EXISTS (
       SELECT 1 FROM orders WHERE user_id = u.id AND created_at = TIMESTAMPTZ '2026-11-08 10:00:00+02'
   );
+
+
+-- Замовлення 6 (Основний потік M3 7.2.1): AWAITING_PAYMENT + TRANSFER (актуальне)
+INSERT INTO orders (user_id, type, status, delivery_method, payment_method, recipient_name, recipient_phone, delivery_address, items_total, discount_amount, points_used, total_to_pay, created_at, status_changed_at)
+SELECT u.id, 'REGULAR', 'AWAITING_PAYMENT', 'COURIER', 'TRANSFER', 'Олена Петренко', '+380671234567', 'м. Львів, вул. Городоцька, 10', 350.00, 0.00, 0, 350.00, TIMESTAMPTZ '2026-11-16 10:00:00+02', TIMESTAMPTZ '2026-11-16 10:00:00+02'
+FROM users u
+WHERE u.email = 'reader@readmania.ua'
+  AND NOT EXISTS (SELECT 1 FROM orders WHERE user_id = u.id AND created_at = TIMESTAMPTZ '2026-11-16 10:00:00+02');
+
+INSERT INTO order_items (order_id, book_id, book_title, book_price, quantity)
+SELECT o.id, b.id, b.title, 350.00, 1
+FROM orders o, books b, users u
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2026-11-16 10:00:00+02' AND b.isbn = '978-966-03-7000-1'
+  AND NOT EXISTS (SELECT 1 FROM order_items WHERE order_id = o.id AND book_title = 'Кобзар');
+
+INSERT INTO order_status_history (order_id, from_status, to_status, changed_at, changed_by_user_id, comment)
+SELECT o.id, NULL, 'AWAITING_PAYMENT', TIMESTAMPTZ '2026-11-16 10:00:00+02', u.id, 'Оформлення замовлення'
+FROM orders o, users u
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2026-11-16 10:00:00+02'
+  AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE order_id = o.id AND to_status = 'AWAITING_PAYMENT');
+
+-- Замовлення 7 (Потік 7.2.2.5): GIFT у статусі PAID (для перевірки переходу в DELIVERED + запис у gift_log)
+INSERT INTO orders (user_id, type, status, delivery_method, payment_method, recipient_name, recipient_phone, delivery_address, institution_id, institution_name, institution_contact_person, items_total, discount_amount, points_used, total_to_pay, created_at, status_changed_at)
+SELECT u.id, 'GIFT', 'PAID', NULL, 'TRANSFER', inst.contact_person, inst.phone, inst.address, inst.id, inst.name, inst.contact_person, 620.00, 0.00, 0, 620.00, TIMESTAMPTZ '2026-11-15 11:00:00+02', TIMESTAMPTZ '2026-11-15 11:15:00+02'
+FROM users u, institutions inst
+WHERE u.email = 'reader@readmania.ua' AND inst.name = 'Харківська обласна бібліотека для юнацтва'
+  AND NOT EXISTS (SELECT 1 FROM orders WHERE user_id = u.id AND created_at = TIMESTAMPTZ '2026-11-15 11:00:00+02');
+
+INSERT INTO order_items (order_id, book_id, book_title, book_price, quantity)
+SELECT o.id, b.id, b.title, 310.00, 2
+FROM orders o, books b, users u
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2026-11-15 11:00:00+02' AND b.isbn = '978-966-03-7000-8'
+  AND NOT EXISTS (SELECT 1 FROM order_items WHERE order_id = o.id AND book_title = 'Соляріс');
+
+INSERT INTO order_status_history (order_id, from_status, to_status, changed_at, changed_by_user_id, comment)
+SELECT o.id, NULL, 'AWAITING_PAYMENT', TIMESTAMPTZ '2026-11-15 11:00:00+02', u.id, 'Оформлення замовлення в дар'
+FROM orders o, users u
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2026-11-15 11:00:00+02'
+  AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE order_id = o.id AND to_status = 'AWAITING_PAYMENT');
+
+INSERT INTO order_status_history (order_id, from_status, to_status, changed_at, changed_by_user_id, comment)
+SELECT o.id, 'AWAITING_PAYMENT', 'PAID', TIMESTAMPTZ '2026-11-15 11:15:00+02', m.id, 'Оплата переказом підтверджена'
+FROM orders o, users u, users m
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2026-11-15 11:00:00+02' AND m.email = 'manager@readmania.ua'
+  AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE order_id = o.id AND to_status = 'PAID');
+
+-- Замовлення 8 (Потік 7.2.2.6): прострочена оплата переказом > 7 днів
+INSERT INTO orders (user_id, type, status, delivery_method, payment_method, recipient_name, recipient_phone, delivery_address, items_total, discount_amount, points_used, total_to_pay, created_at, status_changed_at)
+SELECT u.id, 'REGULAR', 'AWAITING_PAYMENT', 'POST_OFFICE', 'TRANSFER', 'Олена Петренко', '+380671234567', 'м. Львів, Відділення Нової Пошти №3', 280.00, 0.00, 0, 280.00, TIMESTAMPTZ '2026-10-20 10:00:00+03', TIMESTAMPTZ '2026-10-20 10:00:00+03'
+FROM users u
+WHERE u.email = 'reader@readmania.ua'
+  AND NOT EXISTS (SELECT 1 FROM orders WHERE user_id = u.id AND created_at = TIMESTAMPTZ '2026-10-20 10:00:00+03');
+
+INSERT INTO order_items (order_id, book_id, book_title, book_price, quantity)
+SELECT o.id, b.id, b.title, 280.00, 1
+FROM orders o, books b, users u
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2026-10-20 10:00:00+03' AND b.isbn = '978-966-03-7000-3'
+  AND NOT EXISTS (SELECT 1 FROM order_items WHERE order_id = o.id AND book_title = 'Захар Беркут');
+
+INSERT INTO order_status_history (order_id, from_status, to_status, changed_at, changed_by_user_id, comment)
+SELECT o.id, NULL, 'AWAITING_PAYMENT', TIMESTAMPTZ '2026-10-20 10:00:00+03', u.id, 'Оформлення замовлення'
+FROM orders o, users u
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2026-10-20 10:00:00+03'
+  AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE order_id = o.id AND to_status = 'AWAITING_PAYMENT');
+
+-- Замовлення 9 (Потік 7.2.2.7): архівне замовлення старше 3 років (CANCELLED)
+INSERT INTO orders (user_id, type, status, delivery_method, payment_method, recipient_name, recipient_phone, delivery_address, items_total, discount_amount, points_used, total_to_pay, created_at, status_changed_at)
+SELECT u.id, 'REGULAR', 'CANCELLED', 'COURIER', 'TRANSFER', 'Олена Петренко', '+380671234567', 'м. Львів, вул. Франка, 20', 210.00, 0.00, 0, 210.00, TIMESTAMPTZ '2023-01-15 10:00:00+02', TIMESTAMPTZ '2023-01-16 12:00:00+02'
+FROM users u
+WHERE u.email = 'reader@readmania.ua'
+  AND NOT EXISTS (SELECT 1 FROM orders WHERE user_id = u.id AND created_at = TIMESTAMPTZ '2023-01-15 10:00:00+02');
+
+INSERT INTO order_items (order_id, book_id, book_title, book_price, quantity)
+SELECT o.id, b.id, b.title, 210.00, 1
+FROM orders o, books b, users u
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2023-01-15 10:00:00+02' AND b.isbn = '978-966-03-7001-3'
+  AND NOT EXISTS (SELECT 1 FROM order_items WHERE order_id = o.id AND book_title = 'Зів''яле листя');
+
+INSERT INTO order_status_history (order_id, from_status, to_status, changed_at, changed_by_user_id, comment)
+SELECT o.id, NULL, 'AWAITING_PAYMENT', TIMESTAMPTZ '2023-01-15 10:00:00+02', u.id, 'Оформлення замовлення'
+FROM orders o, users u
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2023-01-15 10:00:00+02'
+  AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE order_id = o.id AND to_status = 'AWAITING_PAYMENT');
+
+INSERT INTO order_status_history (order_id, from_status, to_status, changed_at, changed_by_user_id, comment)
+SELECT o.id, 'AWAITING_PAYMENT', 'CANCELLED', TIMESTAMPTZ '2023-01-16 12:00:00+02', m.id, 'Архівне скасоване замовлення'
+FROM orders o, users u, users m
+WHERE o.user_id = u.id AND u.email = 'reader@readmania.ua' AND o.created_at = TIMESTAMPTZ '2023-01-15 10:00:00+02' AND m.email = 'manager@readmania.ua'
+  AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE order_id = o.id AND to_status = 'CANCELLED');
+
 
 -- Позиції для Замовлення 1
 INSERT INTO order_items (order_id, book_id, book_title, book_price, quantity)

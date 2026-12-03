@@ -31,16 +31,18 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     @Query("SELECT o FROM Order o JOIN o.items oi WHERE o.user.id = :userId AND o.status = ua.readmania.domain.order.OrderStatus.DELIVERED AND oi.book.id = :bookId ORDER BY COALESCE(o.deliveredAt, o.statusChangedAt, o.createdAt) DESC")
     List<Order> findDeliveredOrdersByUserIdAndBookId(@Param("userId") Long userId, @Param("bookId") Long bookId);
 
-    @Query("SELECT o FROM Order o WHERE o.status = 'AWAITING_PAYMENT' AND o.createdAt < :before")
+    @Query("SELECT o FROM Order o WHERE o.status = 'AWAITING_PAYMENT' AND o.paymentMethod = 'TRANSFER' AND o.createdAt < :before")
     List<Order> findUnpaidOrdersOlderThan(@Param("before") Instant before);
 
-    @Query("SELECT o FROM Order o WHERE o.status = 'AWAITING_PAYMENT' AND o.createdAt < :before ORDER BY o.createdAt DESC")
+    @EntityGraph(attributePaths = {"user", "institution", "items"})
+    @Query("SELECT o FROM Order o WHERE o.status = 'AWAITING_PAYMENT' AND o.paymentMethod = 'TRANSFER' AND o.createdAt < :before ORDER BY o.createdAt DESC")
     Page<Order> findUnpaidOrdersOlderThanPaged(@Param("before") Instant before, Pageable pageable);
 
-    @Query("SELECT o FROM Order o WHERE o.status IN ('DELIVERED', 'CANCELLED') AND COALESCE(o.statusChangedAt, o.createdAt) < :before")
+    @Query("SELECT o FROM Order o WHERE o.status IN ('DELIVERED', 'CANCELLED') AND o.createdAt < :before")
     List<Order> findArchivedOrdersOlderThan(@Param("before") Instant before);
 
-    @Query("SELECT o FROM Order o WHERE o.status IN ('DELIVERED', 'CANCELLED') AND COALESCE(o.statusChangedAt, o.createdAt) < :before ORDER BY o.createdAt DESC")
+    @EntityGraph(attributePaths = {"user", "institution", "items"})
+    @Query("SELECT o FROM Order o WHERE o.status IN ('DELIVERED', 'CANCELLED') AND o.createdAt < :before ORDER BY o.createdAt DESC")
     Page<Order> findArchivedOrdersOlderThanPaged(@Param("before") Instant before, Pageable pageable);
 
     @Query("SELECT o.status, COUNT(o) FROM Order o WHERE o.user.id = :userId GROUP BY o.status")
