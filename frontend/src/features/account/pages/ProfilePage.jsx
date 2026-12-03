@@ -2,6 +2,7 @@ import { Grid, PasswordInput, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useDocumentTitle } from '@mantine/hooks';
 import { applyFormErrors } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { formatDateTime } from '../../../shared/format.js';
 import { ACCOUNT, AUTH, PROFILE, TERMS } from '../../../shared/labels.js';
 import { notifyError, notifySuccess } from '../../../shared/notify.js';
@@ -72,6 +73,7 @@ function EmailForm({ currentEmail }) {
       },
       onError: (error) => onSaveError(form, error),
     }),
+    focusFirstError,
   );
 
   return (
@@ -121,6 +123,7 @@ function PasswordForm() {
       },
       onError: (error) => onSaveError(form, error),
     }),
+    focusFirstError,
   );
 
   return (

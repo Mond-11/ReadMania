@@ -3,6 +3,7 @@ import { DateInput } from '@mantine/dates';
 import { useForm } from '@mantine/form';
 import dayjs from 'dayjs';
 import { applyFormErrors } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { useGenres } from '../../../shared/hooks/useGenres.js';
 import { COMMON, MANAGER_CHALLENGES as L } from '../../../shared/labels.js';
 import { notifyError, notifySuccess } from '../../../shared/notify.js';
@@ -70,7 +71,7 @@ export function ChallengeFormModal({ opened, onClose, challenge }) {
           }
         },
       },
-    ),
+    ), focusFirstError
   );
 
   return (

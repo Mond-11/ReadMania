@@ -1,6 +1,7 @@
 import { Button, Group, Modal, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { applyFormErrors } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { COMMON, MANAGER_CATALOG as L } from '../../../shared/labels.js';
 import { notifyError, notifySuccess } from '../../../shared/notify.js';
 import { useSaveGenre } from '../api.js';
@@ -28,7 +29,7 @@ export function GenreFormModal({ opened, onClose, genre }) {
           else if (!applyFormErrors(form, error)) notifyError(error);
         },
       },
-    ),
+    ), focusFirstError
   );
 
   return (

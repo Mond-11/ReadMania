@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { applyFormErrors } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { COMMON, MANAGER_USERS as L } from '../../../shared/labels.js';
 import { notifyError, notifySuccess } from '../../../shared/notify.js';
 import { useBlockUser } from '../api.js';
@@ -35,7 +36,7 @@ export function BlockUserModal({ opened, onClose, user }) {
           if (!applyFormErrors(form, error)) notifyError(error);
         },
       },
-    ),
+    ), focusFirstError
   );
 
   const length = form.getValues().reason.trim().length;

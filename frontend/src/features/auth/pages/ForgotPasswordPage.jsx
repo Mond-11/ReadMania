@@ -2,6 +2,7 @@ import { Alert, Anchor, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { Link } from 'react-router';
 import { applyFormErrors } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { AUTH } from '../../../shared/labels.js';
 import { notifyError } from '../../../shared/notify.js';
 import { FormActions } from '../../../shared/ui/index.js';
@@ -26,6 +27,7 @@ export default function ForgotPasswordPage() {
         if (!applyFormErrors(form, error)) notifyError(error);
       },
     }),
+    focusFirstError,
   );
 
   return (

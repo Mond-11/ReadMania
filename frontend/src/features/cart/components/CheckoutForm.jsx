@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { applyFormErrors } from '../../../shared/api/errors.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { POINT_FORMS, plural } from '../../../shared/format.js';
 import { useInstitutions } from '../../../shared/hooks/useInstitutions.js';
 import {
@@ -110,7 +111,7 @@ export function CheckoutForm({ user }) {
       },
       onError: handleError,
     });
-  });
+  }, focusFirstError);
 
   return (
     <form onSubmit={submit} noValidate>

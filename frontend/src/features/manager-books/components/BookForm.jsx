@@ -1,8 +1,9 @@
 import { Autocomplete, FileInput, Image, NumberInput, Stack, TagsInput, Text, Textarea, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { applyFormErrors } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { useGenres } from '../../../shared/hooks/useGenres.js';
-import { MANAGER_BOOK as L } from '../../../shared/labels.js';
+import { CATALOG, MANAGER_BOOK as L } from '../../../shared/labels.js';
 import { notifyError } from '../../../shared/notify.js';
 import { ErrorState, FormActions, PageLoader, Section } from '../../../shared/ui/index.js';
 import { useAuthors } from '../../catalog/index.js';
@@ -67,7 +68,7 @@ export function BookForm({ book, onSubmit, onCancel, loading }) {
       if (error?.status === 409) form.setFieldError('isbn', L.duplicateIsbn);
       else if (!applyFormErrors(form, error)) notifyError(error);
     }
-  });
+  }, focusFirstError);
 
   return (
     <form onSubmit={submit} noValidate>
@@ -144,7 +145,7 @@ export function BookForm({ book, onSubmit, onCancel, loading }) {
             {book?.hasCover && book.coverUrl && (
               <div>
                 <Text size="sm" c="dimmed" mb={4}>{L.coverCurrent}</Text>
-                <Image src={book.coverUrl} alt={book.title} w={120} fit="cover" radius="sm" />
+                <Image src={book.coverUrl} alt={CATALOG.coverAlt(book.title)} w={120} fit="cover" radius="sm" />
               </div>
             )}
             <FileInput
