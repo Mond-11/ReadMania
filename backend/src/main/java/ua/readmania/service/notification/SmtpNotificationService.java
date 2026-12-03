@@ -45,8 +45,8 @@ public class SmtpNotificationService implements NotificationService {
     @Override
     public void sendOrderStatusChanged(Order order) {
         String recipient = order.getUser() != null ? order.getUser().getEmail() : "customer@example.com";
-        String subject = "Зміна статусу замовлення #" + order.getId() + ": " + order.getStatus();
-        String body = "Шановний клієнте, статус вашого замовлення #" + order.getId() + " змінено на: " + order.getStatus();
+        String subject = OrderStatusEmail.subject(order);
+        String body = OrderStatusEmail.body(order);
 
         sendMail(recipient, subject, body);
     }

@@ -482,7 +482,7 @@ class OrderIntegrationTest extends BaseIntegrationTest {
         // Перевіряємо сповіщення про зміну статусу на CANCELLED
         assertFalse(loggingNotificationService.getSentEmails().isEmpty());
         assertEquals("buyer@example.com", loggingNotificationService.getLastSentEmail().recipient());
-        assertTrue(loggingNotificationService.getLastSentEmail().subject().contains("CANCELLED"));
+        assertTrue(loggingNotificationService.getLastSentEmail().subject().contains("Скасовано"));
     }
 
     @Test
