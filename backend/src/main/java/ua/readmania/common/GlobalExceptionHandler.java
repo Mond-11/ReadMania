@@ -253,14 +253,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @Override
     protected ResponseEntity<Object> handleNoResourceFoundException(
-            NoResourceFoundException ex,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request) {
+        NoResourceFoundException ex,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request) {
         if (request instanceof ServletWebRequest servletWebRequest) {
             HttpServletRequest httpRequest = servletWebRequest.getRequest();
             String uri = httpRequest.getRequestURI();
-            if (!uri.startsWith("/api/")) {
+            if (!uri.startsWith("/api/") && !"/index.html".equals(uri) && !"/error".equals(uri)) {
                 try {
                     HttpServletResponse httpResponse = servletWebRequest.getResponse();
                     if (httpResponse != null && !httpResponse.isCommitted()) {
@@ -274,8 +274,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
 
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                "Запитуваний ресурс не знайдено"
+            HttpStatus.NOT_FOUND,
+            "Запитуваний ресурс не знайдено"
         );
         problemDetail.setTitle("Ресурс не знайдено");
         if (request instanceof ServletWebRequest servletWebRequest) {
