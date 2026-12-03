@@ -21,7 +21,7 @@ export function ErrorPage({ standalone = false }) {
       <Title order={1}>{PAGES.errorTitle}</Title>
       <Text c="dimmed">{message}</Text>
       <Button mt="sm" onClick={() => (standalone ? window.location.assign('/') : window.location.reload())}>
-        {standalone ? PAGES.goHome : 'Оновити сторінку'}
+        {standalone ? PAGES.goHome : PAGES.reload}
       </Button>
     </Stack>
   );

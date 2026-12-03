@@ -81,6 +81,7 @@ export const PAGES = {
   errorTitle: "Щось пішло не так",
   errorText: "Сталася неочікувана помилка. Спробуйте оновити сторінку.",
   goHome: "До каталогу",
+  reload: "Оновити сторінку",
 };
 
 export const ERRORS = {
