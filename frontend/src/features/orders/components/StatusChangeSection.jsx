@@ -114,7 +114,7 @@ export function StatusChangeSection({ order, onConflict }) {
         opened={confirmOpened}
         onClose={confirm.close}
         onConfirm={save}
-        title={chosen ? MANAGER_ORDERS.confirmTitle(labelOf(ORDER_STATUS, chosen)) : ''}
+        title={chosen ? MANAGER_ORDERS.confirmTitle(order.id, labelOf(ORDER_STATUS, chosen)) : ''}
         message={chosen ? `${MANAGER_ORDERS.transitions[chosen]} ${MANAGER_ORDERS.confirmMessage}` : ''}
         confirmLabel={MANAGER_ORDERS.saveStatus}
         danger={chosen === 'CANCELLED'}

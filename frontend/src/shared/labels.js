@@ -72,6 +72,7 @@ export const COMMON = {
   emptyDash: "—",
   skipToContent: "Перейти до змісту",
   breadcrumbs: "Навігаційний ланцюжок",
+  requiredNote: "* — обов’язкові поля",
 };
 
 export const PAGES = {
@@ -80,6 +81,7 @@ export const PAGES = {
   errorTitle: "Щось пішло не так",
   errorText: "Сталася неочікувана помилка. Спробуйте оновити сторінку.",
   goHome: "До каталогу",
+  reload: "Оновити сторінку",
 };
 
 export const ERRORS = {
@@ -113,9 +115,9 @@ export const CATALOG = {
   search: "Пошук за назвою або автором",
   searchPlaceholder: "Наприклад: Кобзар",
   genre: "Жанр",
-  genrePlaceholder: "Усі жанри",
+  genrePlaceholder: "(Усі жанри)",
   author: "Автор",
-  authorPlaceholder: "Усі автори",
+  authorPlaceholder: "(Усі автори)",
   priceMin: "Ціна від, грн",
   priceMax: "Ціна до, грн",
   stockMin: "Залишок від, шт.",
@@ -185,6 +187,7 @@ export const CHECKOUT = {
   deliverySection: 'Доставка',
   giftSection: 'Заклад-одержувач',
   contactsSection: 'Контакти одержувача',
+  contactsPurpose: 'Ім’я та телефон потрібні, щоб доставити замовлення й зв’язатися з вами щодо нього.',
   paymentSection: 'Оплата',
   bonusSection: 'Бонусні бали',
   summarySection: 'Підсумок',
@@ -423,7 +426,7 @@ export const MANAGER_INSTITUTION = {
   search: "Пошук за назвою або адресою",
   searchPlaceholder: "Наприклад: Сонечко",
   typeFilter: "Тип закладу",
-  typeFilterPlaceholder: "Усі типи",
+  typeFilterPlaceholder: "(Усі типи)",
   emptyTitle: "Закладів ще немає",
   emptyHint: "Додайте перший заклад.",
   emptyFilteredTitle: "Закладів за цими умовами не знайдено",
@@ -468,7 +471,7 @@ export const MANAGER_INSTITUTION = {
 export const MANAGER_GIFT_LOG = {
   title: "Журнал подарованих книг",
   institution: "Заклад",
-  institutionPlaceholder: "Усі заклади",
+  institutionPlaceholder: "(Усі заклади)",
   dateFrom: "Доставлено від",
   dateTo: "Доставлено до",
   datePlaceholder: "дд.мм.рррр",
@@ -637,6 +640,7 @@ export const AUTH = {
   newPassword: "Новий пароль",
   confirmPassword: "Підтвердження пароля",
   passwordHint: "Щонайменше 6 символів.",
+  registerPurpose: "Email потрібен для входу, відновлення пароля та листів про стан ваших замовлень.",
   loginSubmit: "Увійти",
   registerSubmit: "Зареєструватися",
   forgotLink: "Забули пароль?",
@@ -885,7 +889,7 @@ export const MANAGER_ORDERS = {
   commentHint: 'Необов’язково. Зберігається в історії статусів.',
   saveStatus: 'Зберегти статус',
   chooseStatus: 'Оберіть новий статус.',
-  confirmTitle: (label) => `Змінити статус на «${label}»?`,
+  confirmTitle: (id, label) => `Змінити статус замовлення №${id} на «${label}»?`,
   confirmMessage: 'Повернути попередній статус буде неможливо.',
   statusSaved: (label) => `Статус змінено на «${label}»`,
   conflictTitle: 'Статус уже змінено',
@@ -956,7 +960,7 @@ export const MANAGER_USERS = {
   emailSearch: 'Пошук за email',
   emailSearchPlaceholder: 'Наприклад: ivan@',
   status: 'Стан',
-  allStatuses: 'Усі',
+  allStatuses: '(Усі)',
   sort: 'Сортування',
   sortOptions: {
     'createdAt,desc': 'Реєстрація: нові спочатку',

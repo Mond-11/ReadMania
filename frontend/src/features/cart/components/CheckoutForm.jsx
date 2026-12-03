@@ -8,7 +8,7 @@ import { applyFormErrors } from '../../../shared/api/errors.js';
 import { POINT_FORMS, plural } from '../../../shared/format.js';
 import { useInstitutions } from '../../../shared/hooks/useInstitutions.js';
 import {
-  CHECKOUT, DELIVERY_METHOD, INSTITUTION_TYPE, PAYMENT_METHOD, labelOf, toOptions,
+  CHECKOUT, COMMON, DELIVERY_METHOD, INSTITUTION_TYPE, PAYMENT_METHOD, labelOf, toOptions,
 } from '../../../shared/labels.js';
 import { notifyError, notifySuccess } from '../../../shared/notify.js';
 import { ErrorState, FormActions, PageLoader, Section } from '../../../shared/ui/index.js';
@@ -140,6 +140,8 @@ export function CheckoutForm({ user }) {
             </Alert>
           )}
 
+          <Text size="sm" c="dimmed">{COMMON.requiredNote}</Text>
+
           <Section title={CHECKOUT.orderType}>
             <SegmentedControl
               fullWidth
@@ -159,6 +161,7 @@ export function CheckoutForm({ user }) {
                 <>
                   <Select
                     label={CHECKOUT.institution}
+                    required
                     placeholder={CHECKOUT.institutionPlaceholder}
                     searchable
                     allowDeselect={false}
@@ -195,6 +198,7 @@ export function CheckoutForm({ user }) {
                 {form.values.deliveryMethod === 'COURIER' ? (
                   <TextInput
                     label={CHECKOUT.address}
+                    required
                     placeholder={CHECKOUT.addressPlaceholder}
                     autoComplete="street-address"
                     {...form.getInputProps('address')}
@@ -205,6 +209,7 @@ export function CheckoutForm({ user }) {
                       <>
                         <Select
                           label={CHECKOUT.city}
+                          required
                           placeholder={CHECKOUT.cityPlaceholder}
                           searchable
                           clearable
@@ -221,6 +226,7 @@ export function CheckoutForm({ user }) {
                         />
                         <Select
                           label={CHECKOUT.warehouse}
+                          required
                           placeholder={selectedCityRef ? CHECKOUT.warehousePlaceholder : CHECKOUT.warehouseSelectCityFirst}
                           searchable
                           clearable
@@ -245,6 +251,7 @@ export function CheckoutForm({ user }) {
                     ) : (
                       <TextInput
                         label={CHECKOUT.address}
+                        required
                         placeholder={CHECKOUT.manualAddressPlaceholder}
                         {...form.getInputProps('address')}
                       />
@@ -266,14 +273,17 @@ export function CheckoutForm({ user }) {
                 )}
               </Section>
               <Section title={CHECKOUT.contactsSection}>
+                <Text size="sm" c="dimmed">{CHECKOUT.contactsPurpose}</Text>
                 <TextInput
                   label={CHECKOUT.recipientName}
+                  required
                   placeholder={CHECKOUT.recipientNamePlaceholder}
                   autoComplete="name"
                   {...form.getInputProps('contacts.recipientName')}
                 />
                 <TextInput
                   label={CHECKOUT.phone}
+                  required
                   placeholder={CHECKOUT.phonePlaceholder}
                   type="tel"
                   autoComplete="tel"

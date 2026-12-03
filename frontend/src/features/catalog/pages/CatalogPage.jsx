@@ -3,7 +3,7 @@ import { useDocumentTitle, useMediaQuery } from '@mantine/hooks';
 import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { formatCount, BOOK_FORMS } from '../../../shared/format.js';
-import { CATALOG, MANAGER_BOOK, MANAGER_CATALOG, TERMS } from '../../../shared/labels.js';
+import { CATALOG, MANAGER_BOOK, MANAGER_CATALOG, PAGINATION_CONTROLS, TERMS } from '../../../shared/labels.js';
 import { useCurrentUser } from '../../auth/index.js';
 import { EmptyState, ErrorState, PageHeader, PageLoader, Section } from '../../../shared/ui/index.js';
 import { useBooks } from '../api.js';
@@ -100,7 +100,7 @@ export default function CatalogPage() {
                   total={totalPages}
                   value={filters.page}
                   onChange={(p) => update({ page: p })}
-                  getControlProps={(control) => ({ 'aria-label': PAGINATION_ARIA[control] })}
+                  getControlProps={(control) => ({ 'aria-label': PAGINATION_CONTROLS[control] })}
                   aria-label={CATALOG.pagination}
                   component="nav"
                 />
@@ -114,10 +114,3 @@ export default function CatalogPage() {
     </>
   );
 }
-
-const PAGINATION_ARIA = {
-  first: 'Перша сторінка',
-  previous: 'Попередня сторінка',
-  next: 'Наступна сторінка',
-  last: 'Остання сторінка',
-};
