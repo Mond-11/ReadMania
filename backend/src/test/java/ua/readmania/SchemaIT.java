@@ -25,7 +25,7 @@ class SchemaIT extends BaseIntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         jdbcClient.sql("""
-            TRUNCATE TABLE 
+            TRUNCATE TABLE
                 unblock_requests,
                 password_reset_tokens,
                 gift_log,
@@ -314,7 +314,7 @@ class SchemaIT extends BaseIntegrationTest {
         Long userId = insertUser("bruteforce_test@example.com");
 
         int updated = jdbcClient.sql("""
-                    UPDATE users 
+                    UPDATE users
                     SET failed_login_attempts = 5, locked_until = CURRENT_TIMESTAMP + INTERVAL '15 minutes'
                     WHERE id = :id
                 """)
@@ -391,7 +391,7 @@ class SchemaIT extends BaseIntegrationTest {
 
         // Менеджер погоджує запит
         jdbcClient.sql("""
-                    UPDATE unblock_requests 
+                    UPDATE unblock_requests
                     SET status = 'APPROVED', resolved_by_user_id = :managerId, resolved_at = CURRENT_TIMESTAMP, manager_comment = 'Розблоковано'
                     WHERE id = :id
                 """)
@@ -713,7 +713,7 @@ class SchemaIT extends BaseIntegrationTest {
         assertThat(jdbcClient.sql("SELECT count(*) FROM password_reset_tokens").query(Long.class).single()).isGreaterThanOrEqualTo(1);
         assertThat(jdbcClient.sql("SELECT count(*) FROM genres").query(Long.class).single()).isGreaterThanOrEqualTo(7);
         assertThat(jdbcClient.sql("SELECT count(*) FROM authors").query(Long.class).single()).isGreaterThanOrEqualTo(11);
-        assertThat(jdbcClient.sql("SELECT count(*) FROM institutions").query(Long.class).single()).isEqualTo(3);
+        assertThat(jdbcClient.sql("SELECT count(*) FROM institutions").query(Long.class).single()).isEqualTo(5);
         assertThat(jdbcClient.sql("SELECT count(*) FROM books").query(Long.class).single()).isGreaterThanOrEqualTo(13);
         assertThat(jdbcClient.sql("SELECT count(*) FROM book_authors").query(Long.class).single()).isGreaterThanOrEqualTo(13);
         assertThat(jdbcClient.sql("SELECT count(*) FROM cart_items").query(Long.class).single()).isGreaterThanOrEqualTo(2);
@@ -733,9 +733,10 @@ class SchemaIT extends BaseIntegrationTest {
             }
         }
 
-        assertThat(jdbcClient.sql("SELECT count(*) FROM institutions").query(Long.class).single()).isEqualTo(3);
-        assertThat(jdbcClient.sql("SELECT count(*) FROM challenges").query(Long.class).single()).isEqualTo(2);
-        assertThat(jdbcClient.sql("SELECT count(*) FROM orders").query(Long.class).single()).isEqualTo(5);
+        assertThat(jdbcClient.sql("SELECT count(*) FROM users").query(Long.class).single()).isEqualTo(6);
+        assertThat(jdbcClient.sql("SELECT count(*) FROM institutions").query(Long.class).single()).isEqualTo(5);
+        assertThat(jdbcClient.sql("SELECT count(*) FROM challenges").query(Long.class).single()).isEqualTo(5);
+        assertThat(jdbcClient.sql("SELECT count(*) FROM orders").query(Long.class).single()).isEqualTo(9);
     }
 
     private java.util.List<String> splitSqlStatements(String sql) {
