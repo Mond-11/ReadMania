@@ -273,6 +273,7 @@ export function CheckoutForm({ user }) {
                 )}
               </Section>
               <Section title={CHECKOUT.contactsSection}>
+                <Text size="sm" c="dimmed">{CHECKOUT.contactsPurpose}</Text>
                 <TextInput
                   label={CHECKOUT.recipientName}
                   required
