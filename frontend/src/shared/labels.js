@@ -72,6 +72,7 @@ export const COMMON = {
   emptyDash: "—",
   skipToContent: "Перейти до змісту",
   breadcrumbs: "Навігаційний ланцюжок",
+  requiredNote: "* — обов’язкові поля",
 };
 
 export const PAGES = {
