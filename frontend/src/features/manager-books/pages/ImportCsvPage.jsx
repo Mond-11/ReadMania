@@ -3,6 +3,7 @@ import { useForm } from '@mantine/form';
 import { useDocumentTitle } from '@mantine/hooks';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { focusFirstError } from '../../../shared/focus.js';
 import { formatNumber } from '../../../shared/format.js';
 import { CATALOG, MANAGER_CATALOG as L, TERMS } from '../../../shared/labels.js';
 import { notifyError, notifySuccess } from '../../../shared/notify.js';
@@ -63,7 +64,7 @@ export default function ImportCsvPage() {
       <Stack gap="md">
         {!result && (
           <Section title={L.importUploadTitle}>
-            <form onSubmit={form.onSubmit(submit)} noValidate>
+            <form onSubmit={form.onSubmit(submit, focusFirstError)} noValidate>
               <Stack gap="md">
                 <FileInput
                   label={L.importFile}

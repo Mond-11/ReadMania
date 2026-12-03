@@ -83,7 +83,7 @@ export default function BookDetailsPage() {
             {data.hasCover && data.coverUrl ? (
               <Image
                 src={data.coverUrl}
-                alt={data.title}
+                alt={CATALOG.coverAlt(data.title)}
                 fit="cover"
                 style={outOfStock ? { opacity: 0.6 } : undefined}
               />

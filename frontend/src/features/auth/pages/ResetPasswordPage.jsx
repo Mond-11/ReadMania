@@ -3,6 +3,7 @@ import { useForm } from '@mantine/form';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { applyFormErrors, getErrorMessage } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { AUTH } from '../../../shared/labels.js';
 import { notifySuccess } from '../../../shared/notify.js';
 import { EmptyState, FormActions } from '../../../shared/ui/index.js';
@@ -54,7 +55,7 @@ export default function ResetPasswordPage() {
         },
       },
     );
-  });
+  }, focusFirstError);
 
   return (
     <AuthCard title={AUTH.resetTitle} description={AUTH.resetDescription}>

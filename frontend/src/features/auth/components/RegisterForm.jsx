@@ -2,6 +2,7 @@ import { Alert, PasswordInput, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useState } from 'react';
 import { applyFormErrors, getErrorMessage } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { AUTH, ERRORS } from '../../../shared/labels.js';
 import { notifySuccess } from '../../../shared/notify.js';
 import { FormActions } from '../../../shared/ui/index.js';
@@ -33,7 +34,7 @@ export function RegisterForm() {
         else if (!applyFormErrors(form, error)) setProblem(getErrorMessage(error));
       },
     });
-  });
+  }, focusFirstError);
 
   return (
     <form onSubmit={submit} noValidate>

@@ -1,6 +1,7 @@
 import { MultiSelect, NumberInput, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { applyFormErrors } from '../../../shared/api/errors.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { useGenres } from '../../../shared/hooks/useGenres.js';
 import { GIFT_SET } from '../../../shared/labels.js';
 import { notifyError } from '../../../shared/notify.js';
@@ -32,7 +33,7 @@ export function GiftSetForm({ onSubmit, loading }) {
     } catch (error) {
       if (!applyFormErrors(form, error)) notifyError(error);
     }
-  });
+  }, focusFirstError);
 
   return (
     <form onSubmit={submit} noValidate>

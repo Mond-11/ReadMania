@@ -3,6 +3,7 @@ import { useForm } from '@mantine/form';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { applyFormErrors, getErrorMessage } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { formatDateTime } from '../../../shared/format.js';
 import { AUTH, ERRORS } from '../../../shared/labels.js';
 import { notifySuccess } from '../../../shared/notify.js';
@@ -41,7 +42,7 @@ export function LoginForm({ blocked }) {
         }
       },
     });
-  });
+  }, focusFirstError);
 
   return (
     <form onSubmit={submit} noValidate>

@@ -3,6 +3,7 @@ import { useForm } from '@mantine/form';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { applyFormErrors, getErrorMessage } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { AUTH } from '../../../shared/labels.js';
 import { FormActions } from '../../../shared/ui/index.js';
 import { useUnblockRequest } from '../api.js';
@@ -31,7 +32,7 @@ export default function UnblockRequestPage() {
         if (!applyFormErrors(form, error)) setProblem(getErrorMessage(error));
       },
     });
-  });
+  }, focusFirstError);
 
   const reasonLength = form.getValues().reason.trim().length;
 

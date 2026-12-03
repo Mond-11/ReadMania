@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '../focus.js';
 import { notifyError } from '../notify.js';
 
 const toPath = (field) => field.replace(/\[(\d+)\]/g, '.$1').split('.');
@@ -15,6 +16,7 @@ export function applyFormErrors(form, error) {
   const fields = error?.fieldErrors;
   if (!fields || Object.keys(fields).length === 0) return false;
   form.setErrors(fields);
+  focusFirstInvalid();
   const values = form.getValues();
   const unmapped = Object.entries(fields).filter(([field]) => !hasPath(values, field));
   if (unmapped.length > 0) notifyError(unmapped.map(([, message]) => message).join(' '), { raw: true });

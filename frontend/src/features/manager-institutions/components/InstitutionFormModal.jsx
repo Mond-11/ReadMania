@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Select, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { applyFormErrors } from '../../../shared/api/index.js';
+import { focusFirstError } from '../../../shared/focus.js';
 import { COMMON, INSTITUTION_TYPE, MANAGER_INSTITUTION as L, toOptions } from '../../../shared/labels.js';
 import { notifyError, notifySuccess } from '../../../shared/notify.js';
 import { useSaveInstitution } from '../api.js';
@@ -45,7 +46,7 @@ export function InstitutionFormModal({ opened, onClose, institution }) {
           else if (!applyFormErrors(form, error)) notifyError(error);
         },
       },
-    ),
+    ), focusFirstError
   );
 
   return (

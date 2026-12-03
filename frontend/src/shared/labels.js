@@ -138,6 +138,7 @@ export const CATALOG = {
   noRatings: "Оцінок ще немає",
   ratingOf: "Середня оцінка",
   coverMissing: "Без обкладинки",
+  coverAlt: (title) => `Обкладинка видання «${title}»`,
   authorUnknown: "Автор не вказаний",
   annotationTitle: "Опис",
   detailsTitle: "Деталі видання",
